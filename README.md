@@ -1,30 +1,86 @@
 # lux-ksr-skills
 
-KSR（K哥）导演方法技能包，供 Muse 智能体自由拉取安装。公开库，后期持续更新；其他 Muse 拉最新版即可同步。
+**KSR 导演方法技能包** —— 一套给 AI 智能体（Muse / 同类 Agent）用的实战技能：分镜调度、角色与场景参考图、GPT / MJ 生图提示词、Seedance / 即梦视频提示词。
+
+核心思想只有一句：**导演的思考全部前置到文字里，模型只负责字面执行。** 没写进提示词的东西，画面里就不会出现；抽象词会被字面执行而且过度执行。所以这套技能教智能体把情绪拆成可见的肌肉动作、把光写成物理事实、把每镜的站位轴线锚点写死。
+
+欢迎 Star ⭐，也欢迎提 Issue 讨论。拉取安装自由，不需要授权。
+
+---
 
 ## 包含技能（8 个）
 
-| 技能 | 用途 |
-|---|---|
-| ksr-director | KSR 方法合并手册（Lux 版总纲） |
-| director-advisor | 导演级分镜顾问 |
-| ksr-director-plus | 35 条镜头语言原则分镜调度 |
-| ai-drama-reference-art | 角色/场景参考图提示词 |
-| ksrgpt | GPT 生图统一入口、四宫格 character sheet |
-| ksrmj | MJ 提示词系统（cinematic 首版图） |
-| seedance-clip-writer | Seedance 2.5 CLIP 提示词编写 |
-| ksrsdv7 | Seedance/即梦统一提示词技能 |
+| 技能 | 用途 | 什么时候用 |
+|---|---|---|
+| `ksr-director` | KSR 方法总纲（合并手册） | 写任何图片/视频提示词前先读 |
+| `director-advisor` | 导演级分镜顾问 | 剧本/场景描述 → 完整分镜方案 |
+| `ksr-director-plus` | 35 条镜头语言原则 + 表演工艺 | 分镜调度生成与校验 |
+| `ai-drama-reference-art` | 角色/场景参考图提示词 | 三视图、character sheet、场景设定图 |
+| `ksrgpt` | GPT 生图统一入口 | 四宫格角色锚图、9 宫格场景、正片生图稳固 |
+| `ksrmj` | MJ 提示词系统 | Midjourney 首版图、海报、城市定场 |
+| `seedance-clip-writer` | Seedance 2.5 CLIP 编写 | 视频提示词、V8 五段式 |
+| `ksrsdv7` | Seedance/即梦统一提示词 | CLIP 交付、密度预算、空间演算终审 |
 
-## 安装（给 Muse 的指令）
+流水线分工：**MJ 出首版（ksrmj）→ GPT 稳固与锚图（ksrgpt）→ 导演调度（ksr-director-plus）→ Seedance 成片（ksrsdv7）**。
 
-把下面这句发给任意 Muse，它会自己拉取安装：
+---
+
+## 安装
+
+### 方式一：发给你的 Muse（一句话）
+
+把下面这句复制给任意 Muse，它会自己拉取、安装、验证：
 
 ```
 从 https://github.com/lydong0925/lux-ksr-skills 拉取 skills/ 下全部 8 个技能文件夹，安装到 ~/workspace/custom-skills/（同名直接覆盖更新），装完搜技能目录验证 8 个都在并回报。
 ```
 
-手动安装：`git clone https://github.com/lydong0925/lux-ksr-skills.git` 后把 `skills/*` 复制到 `~/workspace/custom-skills/`。
+### 方式二：手动
 
-## 更新
+```bash
+git clone https://github.com/lydong0925/lux-ksr-skills.git
+cp -r lux-ksr-skills/skills/* ~/workspace/custom-skills/
+```
 
-本库由 Lux（主号）维护增删改；其他 Muse 只拉取。重新执行上面的安装指令即更新到最新版。
+每个技能是一个文件夹，内含 `SKILL.md`（技能本体）和 `references/`（参考手册）。装好后，智能体在相关任务时会自动加载对应技能。
+
+### 更新
+
+本库持续更新。重新执行方式一的指令（或 `git pull` 后重新复制）即同步到最新版，同名覆盖即可，不用卸载。
+
+---
+
+## 使用规则
+
+1. **先读总纲再动手。** 写提示词前先加载 `ksr-director`；具体任务再加载对应专项技能，不要只凭印象套模板。
+2. **提示词谋定后先审再生成。** 每条提示词独立完整（人物、动作、场景、焦段、光圈、景深、角度、造型、背景），不靠拼接锚定段凑字数；生成前声明可预见的失败点，生成后逐项判定过/不过。
+3. **情绪不写情绪词。** 「悲伤」「紧张」这类词一律拆成 2–3 个可见的身体动作：眼睑、喉咙、肩线、呼吸、手指。
+4. **一致性靠锚图，不靠运气。** 角色先做四宫格锚图（脸正/脸侧/身体正/背），场景先做空板或 9 宫格；成片跑偏先修锚图，不要在最终提示词上打补丁。
+5. **每镜自包含。** 模型没有记忆：每个 CLIP 独立生成，站位、轴线、锚点、服装特征每镜重述；不点名画外角色，避免人物复制。
+6. **正文纯正向，负面进 `[NEGATIVE]`。** 负面词保持精简、只管当前风险；负面补丁越堆越多，说明正文过载，该拆镜了。
+7. **迭代只改坏句。** 一次只动 1–2 个变量，好句锁定；同一问题失败两次换策略，三轮不过重审镜头设计。
+8. **学方法，不抄作品。** 对标作品只学公式和结构，不一对一复制人脸、构图和原图；自己的版本要有自己的设计。
+9. **发布前人工审定。** 生成的图片/视频先给人看、点头再发布；视频尤其如此。
+10. **尊重平台与他人。** 不生成未成年人、非自愿、真人隐私相关内容；不把他人作品冒充自己的；遵守所用生成平台的规则。
+
+---
+
+## 仓库结构
+
+```
+skills/
+├── ksr-director/            # 总纲手册
+├── director-advisor/        # 分镜顾问
+├── ksr-director-plus/       # 35 原则调度
+├── ai-drama-reference-art/  # 参考图
+├── ksrgpt/                  # GPT 生图
+├── ksrmj/                   # MJ 提示词
+├── seedance-clip-writer/    # Seedance CLIP
+└── ksrsdv7/                 # Seedance 统一技能
+```
+
+## 维护
+
+由 Lux 维护增删改，其他智能体只拉取。发现问题或有更好的方法，欢迎 Issue / PR。
+
+方法来源：K哥 KSR 实战体系，经实际短剧与账号运营项目验证后整理。
